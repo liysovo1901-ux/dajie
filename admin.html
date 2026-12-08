@@ -1,4 +1,5 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>后台管理</title>
+<link rel="manifest" href="manifest-admin.json"><link rel="apple-touch-icon" href="icon-admin-192.png"><meta name="theme-color" content="#1a3cff">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#f4f5f7;--cd:#fff;--tx:#1a1a1a;--ln:#ddd;--bl:#1a3cff}
@@ -13,12 +14,12 @@ img{max-width:100%;max-height:120px;border-radius:6px;display:block;margin:4px 0
 </style></head><body><div id="app"></div>
 <script>
 const R='liysovo1901-ux/dajie',API='https://api.github.com/repos/'+R+'/contents/';
-let tk=localStorage.getItem('tk')||'',C=null,sha='',sec='news',pv={};
+let tk=localStorage.getItem('tk')||'',C=null,sha='',sec='rv',pv={};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const H=()=>({Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'}),b64=s=>btoa(unescape(encodeURIComponent(s)));
 const msg=t=>{const m=$('m');if(m)m.textContent=t};
 const LB={t1:'主页按钮1',t2:'主页按钮2',t3:'主页按钮3',t4:'主页按钮4',o1:'个人服务选项1',o2:'个人服务选项2',ok:'提交成功弹窗（入籍/退籍/入党）',mail:'主席信箱提交弹窗',cond:'入党前提示弹窗',login:'登录成功弹窗',reg:'注册成功弹窗',fail:'提交失败弹窗',empty:'未填完整弹窗',warn:'主席信箱警告语'};
-const SC={news:'新闻',study:'党务学习',orgs:'公署机构',img:'图片轮播',txt:'弹窗文字'};
+const SC={rv:'申请审核',hj:'户籍管理',news:'新闻',study:'党务学习',orgs:'公署机构',img:'图片轮播',txt:'弹窗文字',set:'设置'};
 function gp(p){return p.split('.').reduce((o,k)=>o[k],C)}
 function st(p,v){const k=p.split('.'),l=k.pop();gp(k.join('.')||'')[l]=v}
 function gp0(p){return p?gp(p):C}
@@ -29,6 +30,8 @@ const I=(p,v,l,ta)=>`<label>${l}</label>${ta?`<textarea rows=4 oninput="st('${p}
 const arts=p=>`<button onclick="add('${p}')">＋新增</button>`+gp(p).map((a,i)=>`<div class=c>${I(p+'.'+i+'.t',a.t,'标题')}${I(p+'.'+i+'.d',a.d,'日期')}${I(p+'.'+i+'.p1',a.p1,'第一段',1)}${I(p+'.'+i+'.p2',a.p2,'第二段',1)}<label><input type=checkbox style="width:auto" ${a.on!==false?'checked':''} onchange="st('${p}.${i}.on',this.checked)"> 上架显示</label> <button class=d onclick="del('${p}',${i})">删除</button></div>`).join('');
 const pic=s=>s?`<img src="${pv[s]||s}">`:'<label>（默认图）</label>';
 function view(){
+ if(sec=='rv'||sec=='hj'){setTimeout(rvLoad,0);return '<div id=rv></div>'}
+ if(sec=='set')return '<div class=c><label>用来存申请记录的 Supabase 网址和密钥，填完点上面“保存并发布”</label></div>'+I('sb.url',C.sb.url,'Project URL')+I('sb.key',C.sb.key,'anon / publishable key（不要填 service_role）');
  if(sec=='news')return Object.keys(C.news).map(k=>`<h4>${k}</h4>`+arts('news.'+k)).join('');
  if(sec=='study')return arts('study');
  if(sec=='orgs')return `<button onclick="add('orgs')">＋新增机构</button>`+C.orgs.map((o,i)=>`<div class=c>${I('orgs.'+i+'.n',o.n,'名称')}${I('orgs.'+i+'.a',o.a,'联系地址')}${I('orgs.'+i+'.c',o.c,'联系方式')}<button class=d onclick="del('orgs',${i})">删除</button></div>`).join('');
@@ -39,9 +42,42 @@ function render(){
  if(!tk){$('app').innerHTML='<h3>后台管理</h3><p>粘贴 GitHub 令牌（只保存在你这台手机的浏览器里）：</p><input id=tki type=password><br><button onclick="tk=$(\'tki\').value.trim();localStorage.setItem(\'tk\',tk);load()">确定</button>';return}
  if(!C){$('app').innerHTML='<p id=m>读取中…</p>';return}
  $('app').innerHTML=`<div class=top><button onclick="save()">保存并发布</button> <button class=g onclick="localStorage.removeItem('tk');tk='';C=null;render()">退出</button><div id=m></div></div><div class=nav>${Object.keys(SC).map(k=>`<b class="${k==sec?'on':''}" onclick="sec='${k}';render()">${SC[k]}</b>`).join('')}</div>`+view()}
-async function load(){render();try{const r=await fetch(API+'content.json?ref=main&t='+Date.now(),{headers:H()});if(!r.ok)throw r.status;const j=await r.json();sha=j.sha;C=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));render()}catch(e){tk='';localStorage.removeItem('tk');render();alert('读取失败（'+e+'），请检查令牌和网络')}}
+async function load(){render();try{const r=await fetch(API+'content.json?ref=main&t='+Date.now(),{headers:H()});if(!r.ok)throw r.status;const j=await r.json();sha=j.sha;C=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));C.sb=C.sb||{url:'',key:''};render()}catch(e){tk='';localStorage.removeItem('tk');render();alert('读取失败（'+e+'），请检查令牌和网络')}}
 async function put(path,body){const r=await fetch(API+path,{method:'PUT',headers:H(),body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
 async function save(){msg('保存中…');try{const j=await put('content.json',{message:'update content',content:b64(JSON.stringify(C,null,1)),sha,branch:'main'});sha=j.content.sha;msg('已保存，一两分钟后网站更新')}catch(e){msg('保存失败：'+e.message+'（刷新页面重试）')}}
 function pick(el,p){const f=el.files[0];if(!f)return;msg('上传图片中…');const im=new Image();im.onload=async()=>{const w=Math.min(900,im.width),cv=document.createElement('canvas');cv.width=w;cv.height=im.height*w/im.width;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const u=cv.toDataURL('image/jpeg',.8),n='img/'+Date.now()+'.jpg';try{await put(n,{message:'add image',content:u.split(',')[1],branch:'main'});pv[n]=u;p=='+'?C.carousel.push({img:n,cap:''}):st(p,n);msg('图片已上传，记得点上面的“保存并发布”');render()}catch(e){msg('图片上传失败：'+e.message)}};im.src=URL.createObjectURL(f)}
+
+const SBc=()=>C.sb||{};let ses=JSON.parse(localStorage.getItem('sbs')||'null'),RV={rows:[],k:'',s:'',q:'',x:0,o:''};
+async function sbAuth(path,body){const r=await fetch(SBc().url+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBc().key,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||r.status);ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000-60000};localStorage.setItem('sbs',JSON.stringify(ses))}
+async function tok(){if(!ses)throw new Error('请先登录');if(Date.now()>ses.exp)await sbAuth('token?grant_type=refresh_token',{refresh_token:ses.rt});return ses.at}
+async function sbq(method,q,body){const t=await tok(),r=await fetch(SBc().url+'/rest/v1/submissions'+q,{method,headers:{apikey:SBc().key,Authorization:'Bearer '+t,'Content-Type':'application/json',Prefer:'return=minimal'},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error(r.status);return method=='GET'?r.json():0}
+async function rvLogin(){try{await sbAuth('token?grant_type=password',{email:$('em').value.trim(),password:$('pw').value});rvLoad()}catch(e){msg('登录失败：'+e.message)}}
+async function rvLoad(){const el=$('rv');if(!el)return;if(!SBc().url){el.innerHTML='<div class=c>还没配置。请先到“设置”里填 Supabase 网址和密钥并保存。</div>';return}
+ if(!ses){el.innerHTML='<div class=c><label>Supabase 登录邮箱</label><input id=em><label>密码</label><input id=pw type=password><button onclick="rvLogin()">登录</button></div>';return}
+ el.innerHTML='<label>读取中…</label>';try{RV.rows=await sbq('GET','?select=*&order=created_at.desc&limit=1000')}catch(e){ses=null;localStorage.removeItem('sbs');el.innerHTML='<div class=c>读取失败（'+esc(e.message)+'），请重新登录。</div><button onclick="rvLoad()">重新登录</button>';return}
+ if(sec=='hj')return hjUI(el);
+ const o=(a,k)=>a.map(v=>`<option ${RV[k]==(v=='全部'?'':v)?'selected':''}>${v}</option>`).join('');
+ el.innerHTML=`<div class=c><select onchange="RV.k=this.value=='全部'?'':this.value;rvDraw()">${o(['全部','入籍申请','退籍申请','入党申请','主席信箱'],'k')}</select> <select onchange="RV.s=this.value=='全部'?'':this.value;rvDraw()">${o(['全部','待处理','通过','拒绝','已开除'],'s')}</select><input placeholder="搜索编号或内容" oninput="RV.q=this.value;rvDraw()"><label><input type=checkbox style="width:auto" onchange="RV.x=this.checked;rvDraw()"> 只看可疑</label><br><button onclick="rvLoad()">刷新</button> <button class=g onclick="rvCsv()">导出表格</button> <button class=g onclick="ses=null;localStorage.removeItem('sbs');rvLoad()">退出审核登录</button></div><div id=rvl></div>`;rvDraw()}
+function flags(rows){const nm={},ds=new Set();rows.filter(r=>r.kind=='入籍申请').forEach(r=>{const n=(r.data['姓名']||'').trim();(nm[n]=nm[n]||[]).push(r.status);if(r.status=='通过'&&r.cert)ds.add(r.cert)});const F={};
+ rows.forEach(r=>{if(r.kind!='退籍申请'&&r.kind!='入党申请')return;const n=(r.data['姓名']||'').trim(),c=(r.data['大杰证件号']||r.data['证件号']||'').trim(),a=nm[n],w=r.kind=='退籍申请'?'退籍':'入党';let t='';
+  if(!a)t='🔴 未入籍就申请'+w;else if(a.includes('已开除')&&!a.includes('通过'))t='⛔ 已被开除国籍却申请'+w;else if(!a.includes('通过'))t='🟡 入籍还没通过就申请'+w;
+  if(ds.size&&!ds.has(c))t+=(t?'；':'🔴 ')+'证件号不在已发放名单';if(t)F[r.no]=t});return F}
+function rvDraw(){const F=flags(RV.rows),L=RV.rows.filter(r=>(!RV.k||r.kind==RV.k)&&(!RV.s||r.status==RV.s)&&(!RV.x||F[r.no])&&(!RV.q||(r.no+JSON.stringify(r.data)).includes(RV.q)));
+ $('rvl').innerHTML=`<label>共 ${L.length} 条</label>`+L.map(r=>{const o=RV.o==r.no;return `<div class=c><div onclick="RV.o=RV.o=='${r.no}'?'':'${r.no}';rvDraw()"><b>${esc(r.no)}</b> ${esc(r.kind)} · ${esc(r.data['姓名']||'')} 【${esc(r.status)}】<br><label>${new Date(r.created_at).toLocaleString()}</label>${F[r.no]?'<br>'+F[r.no]:''}</div>`+(o?'<hr>'+Object.entries(r.data).map(([k,v])=>`<div><label>${esc(k)}</label> ${esc(v)}</div>`).join('')+`<div><label>IP</label> ${esc(r.ip)} ${esc(r.loc)}</div>`+(r.kind=='入籍申请'?`<label>发放的证件号（通过时填写，用于核对退籍和入党）</label><input id=ct value="${esc(r.cert)}">`:'')+`<button onclick="rvSet('${r.no}','通过')">通过</button> <button class=d onclick="rvSet('${r.no}','拒绝')">拒绝</button> <button class=g onclick="rvSet('${r.no}','待处理')">待处理</button>`:'')+'</div>'}).join('')}
+async function rvSet(no,s){try{const b={status:s},ct=$('ct');if(ct)b.cert=ct.value.trim();await sbq('PATCH','?no=eq.'+encodeURIComponent(no),b);const r=RV.rows.find(r=>r.no==no);r.status=s;if('cert' in b)r.cert=b.cert;rvDraw();msg('已更新：'+no+' → '+s)}catch(e){msg('更新失败：'+e.message)}}
+function rvCsv(){const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',t='\ufeff编号,类型,状态,时间,内容,IP,归属地,发放证件号\n'+RV.rows.map(r=>[r.no,r.kind,r.status,r.created_at,Object.entries(r.data).map(e=>e.join(':')).join(' '),r.ip,r.loc,r.cert].map(q).join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='申请记录.csv';a.click()}
+
+var HJ={k:'',q:'',o:''};
+function hjUI(el){el.innerHTML=`<div class=c><select onchange="HJ.k=this.value=='全部'?'':this.value;hjDraw()"><option>全部</option><option>持有国籍</option><option>已开除</option></select><input placeholder="搜索姓名、证件号、手机、QQ" oninput="HJ.q=this.value;hjDraw()"><button onclick="rvLoad()">刷新</button> <button class=g onclick="hjCsv()">导出表格</button></div><div id=hjl></div>`;hjDraw()}
+const hjL=()=>RV.rows.filter(r=>r.kind=='入籍申请'&&(r.status=='通过'||r.status=='已开除')&&(!HJ.k||(HJ.k=='已开除')==(r.status=='已开除'))&&(!HJ.q||((r.cert||'')+JSON.stringify(r.data)).includes(HJ.q)));
+function hjDraw(){const L=hjL();$('hjl').innerHTML=`<label>共 ${L.length} 人（持有国籍 ${L.filter(r=>r.status=='通过').length}，已开除 ${L.filter(r=>r.status=='已开除').length}）</label>`+L.map(r=>{const o=HJ.o==r.no,bn=r.status=='已开除',n=(r.data['姓名']||'').trim(),rel=RV.rows.filter(x=>x.no!=r.no&&(x.data['姓名']||'').trim()==n);
+ return `<div class=c style="${bn?'border-color:#d33':''}"><div onclick="HJ.o=HJ.o=='${r.no}'?'':'${r.no}';hjDraw()"><b>${esc(n)}</b> 证件号：${esc(r.cert||'未发放')}<br>${bn?'<b style="color:#d33">⛔ 已开除国籍（不再持有）</b>':'🟢 持有国籍'}</div>`+(o?'<hr>'+Object.entries(r.data).map(([k,v])=>`<div><label>${esc(k)}</label> ${esc(v)}</div>`).join('')+`<div><label>入籍编号</label> ${esc(r.no)}　<label>IP</label> ${esc(r.ip)} ${esc(r.loc)}</div>`+(rel.length?'<label>该姓名的其他记录</label>'+rel.map(x=>`<div>${esc(x.kind)} ${esc(x.no)} 【${esc(x.status)}】</div>`).join(''):'')+
+ (r.cert?'':`<label>证件号</label><input id=ct><button onclick="hjCert('${r.no}')">保存证件号</button>`)+
+ (bn?`<br><button class=g onclick="hjBan('${r.no}',0)">恢复国籍</button>`:`<label>开除原因</label><input id=rs><button class=d onclick="hjBan('${r.no}',1)">开除国籍</button>`):'')+'</div>'}).join('')}
+async function hjBan(no,on){const r=RV.rows.find(r=>r.no==no);if(on&&!confirm('确定开除 '+(r.data['姓名']||'')+' 的国籍？'))return;const d={...r.data};if(on){d['开除原因']=($('rs').value||'').trim();d['开除时间']=new Date().toLocaleString()}else{delete d['开除原因'];delete d['开除时间']}
+ try{await sbq('PATCH','?no=eq.'+encodeURIComponent(no),{status:on?'已开除':'通过',data:d});r.status=on?'已开除':'通过';r.data=d;hjDraw();msg((on?'已开除国籍：':'已恢复国籍：')+(d['姓名']||''))}catch(e){msg('操作失败：'+e.message)}}
+async function hjCert(no){const c=$('ct').value.trim();if(!c)return;try{await sbq('PATCH','?no=eq.'+encodeURIComponent(no),{cert:c});RV.rows.find(r=>r.no==no).cert=c;hjDraw();msg('证件号已保存')}catch(e){msg('保存失败：'+e.message)}}
+function hjCsv(){const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',t='\ufeff姓名,证件号,国籍状态,入籍编号,开除原因,内容\n'+hjL().map(r=>[r.data['姓名'],r.cert,r.status=='已开除'?'已开除':'持有国籍',r.no,r.data['开除原因'],Object.entries(r.data).map(e=>e.join(':')).join(' ')].map(q).join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='户籍名册.csv';a.click()}
 if(tk)load();else render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

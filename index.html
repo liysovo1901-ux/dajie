@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>大杰帝国行政公署</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#e60000">
 <meta name="claude:search" content="大杰帝国行政公署的虚构官网（手机版）。可浏览新闻中心、申请入籍或退籍、查看公署机构、给主席写信，带登录注册页和侧边栏。风格类似政务服务网站，仅供娱乐。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -124,8 +125,11 @@ pg.querySelectorAll('label').forEach(l=>{const i=l.nextElementSibling;if(!i||!i.
 if(empty)return pop(X.empty);
 btn.disabled=1;btn.textContent='提交中…';ldOn();let ip='未获取到',loc='未获取到';try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),g=await(await fetch('https://ipwho.is/?lang=zh-CN',{signal:c.signal})).json();clearTimeout(t);if(g.ip)ip=g.ip;if(g.success!==false){const s=[g.country,g.region,g.city].filter((v,k,a)=>v&&a.indexOf(v)==k).join(' ');if(s)loc=s}}catch(e){}
 const P={'入籍申请':1,'退籍申请':2,'主席信箱':3,'入党申请':4},d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),rv=crypto.getRandomValues(new Uint8Array(5)),id=ds+P[kind]+Array.from(rv,x=>x%10).join('');
-try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({access_key:'73771e56-d626-4b6c-b315-831d0e0dc55a',subject:'大杰帝国：新的'+kind+' ['+id+']',from_name:'大杰帝国行政公署','编号':id,'IP地址':ip,'IP归属地':loc},f))});
-const d=await r.json();if(!d.success)throw 0;pg.querySelectorAll('input,textarea').forEach(i=>i.value='');ldOff();pop(msg+' 您的编号：'+id+'，请妥善保存。')}catch(e){ldOff();pop(X.fail)}
+const sbp=SB.url?fetch(SB.url+'/rest/v1/submissions',{method:'POST',headers:Object.assign({apikey:SB.key,'Content-Type':'application/json',Prefer:'return=minimal'},SB.key.startsWith('eyJ')?{Authorization:'Bearer '+SB.key}:{}),body:JSON.stringify({no:id,kind:kind,data:f,ip:ip,loc:loc})}).then(r=>r.ok,()=>false):Promise.resolve(false);
+let ok=false;try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({access_key:'73771e56-d626-4b6c-b315-831d0e0dc55a',subject:'大杰帝国：新的'+kind+' ['+id+']',from_name:'大杰帝国行政公署','编号':id,'IP地址':ip,'IP归属地':loc},f))});
+ok=!!(await r.json()).success}catch(e){}
+const s2=await Promise.race([sbp,new Promise(r=>setTimeout(()=>r(false),3000))]);
+if(ok||s2){pg.querySelectorAll('input,textarea').forEach(i=>i.value='');ldOff();pop(msg+' 您的编号：'+id+'，请妥善保存。')}else{ldOff();pop(X.fail)}
 btn.disabled=0;btn.textContent='提交'}
 function side(o){$("sd").classList.toggle("show",!!o);$("mk").classList.toggle("show",!!o)}
 function pop(m,cb){side(0);$("mt").textContent=m;window.cb=cb;$("md").classList.add("show")}
@@ -139,9 +143,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function renderOrgs(l){$("ol").innerHTML=l.map(o=>`<div class="org"><b>${esc(o.n)}</b><br>联系地址：${esc(o.a)}<br>联系方式：${esc(o.c)}</div>`).join("")}
 function renderStudy(){$("stl").innerHTML=SA.map((a,i)=>`<li onclick="openStudy(${i})"><span>${a[0]}</span><span>${a[1]}</span></li>`).join("")}
 renderOrgs(ORGS);
+var SB={};
 function applyX(){document.querySelectorAll('[data-k]').forEach(e=>e.textContent=X[e.dataset.k])}
 fetch('content.json?'+Date.now()).then(r=>r.json()).then(c=>{
- if(c.X)Object.assign(X,c.X);
+ if(c.X)Object.assign(X,c.X);if(c.sb)SB=c.sb;
  if(c.news)for(const k in c.news)N[k]=c.news[k].filter(a=>a.on!==false).map(a=>[a.t,a.d,a.p1,a.p2]);
  if(c.study){SA.length=0;c.study.filter(a=>a.on!==false).forEach(a=>SA.push([a.t,a.d,a.p1,a.p2]))}
  if(c.orgs)renderOrgs(c.orgs);
@@ -160,4 +165,5 @@ const SA=[["杰民党章程学习要点","12-08","杰民党是大杰帝国的执
 renderStudy();
 function openStudy(i){const a=SA[i];$("at").textContent=a[0];$("am").textContent="党务学习 · 大杰杰民党 · 2026-"+a[1];$("ab").innerHTML=`<p>${a[2]}</p><p>${a[3]}</p>`;bk='study';go('art')}
 
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
