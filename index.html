@@ -41,6 +41,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:24px 14px}
 .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);z-index:30}
 .modal.show{display:flex}.modal div{background:var(--card);border-radius:10px;padding:22px;width:80%;max-width:320px;text-align:center}
 .modal button{margin-top:16px;padding:8px 28px;border:0;background:var(--bl);color:#fff;border-radius:6px;font-size:16px}
+.modal .sp{width:44px;height:44px;padding:0;background:none;border:4px solid var(--ln);border-top-color:var(--bl);border-radius:50%;margin:0 auto 12px;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
 .v{display:none}.v.on{display:block}
 </style></head><body><div class="wrap">
 <header><b>欢迎访问大杰帝国行政公署！</b><span><a onclick="go('login')">登录/注册</a><button class="menu" onclick="side(1)">···</button></span></header>
@@ -48,7 +49,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:24px 14px}
 <div id="home" class="v on">
  <div class="banner"><h1>大杰帝国行政公署</h1><small>Da Jie Empire Administrative Office</small>
  <div class="search"><input id="q" placeholder="搜索新闻"><button onclick="srch()">搜索</button></div></div>
- <div class="grid"><div onclick="go('service')">个人服务</div><div onclick="pop('企业服务暂未开放')">企业服务</div><div onclick="go('orgs')">公署机构</div><div onclick="go('mail')">主席信箱</div></div>
+ <div class="grid"><div onclick="go('service')">个人服务</div><div onclick="go('party')">党务中心</div><div onclick="go('orgs')">公署机构</div><div onclick="go('mail')">主席信箱</div></div>
  <h2>新闻中心</h2>
  <div class="car" onclick="openArt(cur.t,cur.i)"><div class="slide" id="sl"></div><span class="arr" style="left:0" onclick="event.stopPropagation();mv(-1)">‹</span><span class="arr" style="right:0" onclick="event.stopPropagation();mv(1)">›</span></div>
  <div class="tabs" id="tabs"></div><ul class="list" id="list"></ul>
@@ -78,15 +79,22 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:24px 14px}
  <div class="warn">⚠ 温馨提示：骚扰主席将受到制裁。</div>
  <button class="btn" onclick="sub(this,'主席信箱','已提交，感谢您的支持！')">提交</button></div>
 
-<div id="art" class="v page"><span class="back" onclick="go('home')">‹ 返回</span><article><h3 id="at"></h3><div class="meta" id="am"></div><div id="ab"></div></article></div>
+<div id="party" class="v page"><span class="back" onclick="go('home')">‹ 返回</span><h3>党务中心</h3>
+ <div class="opt" onclick="pop('加入杰民党的条件为持有大杰帝国国籍，可申请入党。',()=>go('joinp'))">申请入党 ›</div><div class="opt" onclick="go('study')">党务学习 ›</div></div>
+<div id="joinp" class="v page"><span class="back" onclick="go('party')">‹ 返回</span><h3>申请入党</h3>
+ <label>证件号</label><input><label>姓名</label><input><label>QQ号</label><input>
+ <button class="btn" onclick="sub(this,'入党申请','已提交，请等待审核。')">提交</button></div>
+<div id="study" class="v page"><span class="back" onclick="go('party')">‹ 返回</span><h3>党务学习</h3><ul class="list" id="stl"></ul></div>
+<div id="art" class="v page"><span class="back" onclick="go(bk)">‹ 返回</span><article><h3 id="at"></h3><div class="meta" id="am"></div><div id="ab"></div></article></div>
 <div id="sr" class="v page"><span class="back" onclick="go('home')">‹ 返回</span><h3>搜索结果</h3><ul class="list" id="srl"></ul></div>
 <footer>大杰帝国行政公署 · 版权所有</footer>
 </div>
 
 <div class="mask" id="mk" onclick="side(0)"></div>
 <div class="side" id="sd"><div class="t">大杰帝国行政公署</div>
- <div onclick="go('home')">首页</div><div onclick="go('login')">登录 / 注册</div><div onclick="go('service')">个人服务</div><div onclick="pop('企业服务暂未开放')">企业服务</div><div onclick="go('orgs')">公署机构</div><div onclick="go('mail')">主席信箱</div><div onclick="go('home');setTimeout(()=>document.getElementById('tabs').scrollIntoView(),50)">新闻中心</div></div>
-<div class="modal" id="md"><div><p id="mt"></p><button onclick="document.getElementById('md').classList.remove('show')">确定</button></div></div>
+ <div onclick="go('home')">首页</div><div onclick="go('login')">登录 / 注册</div><div onclick="go('service')">个人服务</div><div onclick="go('party')">党务中心</div><div onclick="go('orgs')">公署机构</div><div onclick="go('mail')">主席信箱</div><div onclick="go('home');setTimeout(()=>document.getElementById('tabs').scrollIntoView(),50)">新闻中心</div></div>
+<div class="modal" id="ld"><div><div class="sp"></div><p id="lt"></p></div></div>
+<div class="modal" id="md"><div><p id="mt"></p><button onclick="mc()">确定</button></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -106,20 +114,32 @@ const M={"每日头条": [["主席会见扎鲁特各界代表，听取意见建�
 function tabs(){$("tabs").innerHTML=T.map(t=>`<span class="${t==ct?'on':''}" onclick="ct='${t}';tabs()">${t}</span>`).join("");
  $("list").innerHTML=N[ct].map((a,i)=>`<li onclick="openArt('${ct}',${i})"><span>${a[0]}</span><span>${a[1]}</span></li>`).join("")}
 function mv(d){cur.i=(cur.i+d+N[cur.t].length)%N[cur.t].length;$("sl").textContent=N[cur.t][cur.i][0]}
-function openArt(t,i){const a=N[t][i];$("at").textContent=a[0];$("am").textContent=t+" · 大杰帝国行政公署 · 2026-"+a[1];$("ab").innerHTML=`<p>${a[2]}</p><p>${a[3]}</p>`;go('art')}
+function openArt(t,i){const a=N[t][i];$("at").textContent=a[0];$("am").textContent=t+" · 大杰帝国行政公署 · 2026-"+a[1];$("ab").innerHTML=`<p>${a[2]}</p><p>${a[3]}</p>`;bk='home';go('art')}
 function srch(){const k=$("q").value.trim();let h="";T.forEach(t=>N[t].forEach((a,i)=>{if(a[0].includes(k))h+=`<li onclick="openArt('${t}',${i})"><span>${a[0]}</span><span>${a[1]}</span></li>`}));$("srl").innerHTML=h||"<li>未找到相关新闻</li>";go('sr')}
 function go(v){document.querySelectorAll(".v").forEach(e=>e.classList.remove("on"));$(v).classList.add("on");side(0);scrollTo(0,0);try{history.replaceState(null,"","#"+v)}catch(e){}}
 async function sub(btn,kind,msg){const pg=btn.closest('.page'),f={};let empty=0;
 pg.querySelectorAll('label').forEach(l=>{const i=l.nextElementSibling;if(!i||!i.value.trim())empty=1;else f[l.textContent]=i.value.trim()});
 if(empty)return pop('请填写完整后再提交');
-btn.disabled=1;btn.textContent='提交中…';let ip='未获取到',loc='未获取到';try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),g=await(await fetch('https://ipwho.is/?lang=zh-CN',{signal:c.signal})).json();clearTimeout(t);if(g.ip)ip=g.ip;if(g.success!==false){const s=[g.country,g.region,g.city].filter((v,k,a)=>v&&a.indexOf(v)==k).join(' ');if(s)loc=s}}catch(e){}
-const P={'入籍申请':'RJ','退籍申请':'TJ','主席信箱':'XX'},d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),rv=crypto.getRandomValues(new Uint8Array(6)),id='DJ-'+P[kind]+'-'+ds+'-'+Array.from(rv,x=>x%10).join('');
+btn.disabled=1;btn.textContent='提交中…';ldOn();let ip='未获取到',loc='未获取到';try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),g=await(await fetch('https://ipwho.is/?lang=zh-CN',{signal:c.signal})).json();clearTimeout(t);if(g.ip)ip=g.ip;if(g.success!==false){const s=[g.country,g.region,g.city].filter((v,k,a)=>v&&a.indexOf(v)==k).join(' ');if(s)loc=s}}catch(e){}
+const P={'入籍申请':1,'退籍申请':2,'主席信箱':3,'入党申请':4},d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),rv=crypto.getRandomValues(new Uint8Array(5)),id=ds+P[kind]+Array.from(rv,x=>x%10).join('');
 try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({access_key:'73771e56-d626-4b6c-b315-831d0e0dc55a',subject:'大杰帝国：新的'+kind+' ['+id+']',from_name:'大杰帝国行政公署','编号':id,'IP地址':ip,'IP归属地':loc},f))});
-const d=await r.json();if(!d.success)throw 0;pg.querySelectorAll('input,textarea').forEach(i=>i.value='');pop(msg+' 您的编号：'+id+'，请妥善保存。')}catch(e){pop('提交失败，请检查网络后重试')}
+const d=await r.json();if(!d.success)throw 0;pg.querySelectorAll('input,textarea').forEach(i=>i.value='');ldOff();pop(msg+' 您的编号：'+id+'，请妥善保存。')}catch(e){ldOff();pop('提交失败，请检查网络后重试')}
 btn.disabled=0;btn.textContent='提交'}
 function side(o){$("sd").classList.toggle("show",!!o);$("mk").classList.toggle("show",!!o)}
-function pop(m){side(0);$("mt").textContent=m;$("md").classList.add("show")}
+function pop(m,cb){side(0);$("mt").textContent=m;window.cb=cb;$("md").classList.add("show")}
+function mc(){$("md").classList.remove("show");const f=window.cb;window.cb=null;f&&f()}
 function lg(r){isReg=r;$("reg").style.display=r?"block":"none";$("tl").className=r?"":"on";$("tr").className=r?"on":"";$("lb").textContent=r?"注册":"登录"}
 $("ol").innerHTML=["大杰帝国行政公署","大杰帝国宋鹏局","大杰帝国工业和信息化部","大杰帝国铁道部","大杰帝国财政部"].map(n=>`<div class="org"><b>${n}</b><br>联系地址：大杰帝国主席巷1号<br>联系方式：djdg@qq.com</div>`).join("");
 tabs();mv(0);
+var bk='home';
+function ldOn(){$("ld").classList.add("show");const t=Date.now(),u=()=>{const s=((Date.now()-t)/1000).toFixed(1);$("lt").textContent=s<5?'提交中，已等待 '+s+' 秒，预计5秒完成':'网络较慢，已等待 '+s+' 秒，请耐心等待'};u();window.lti=setInterval(u,100)}
+function ldOff(){clearInterval(window.lti);$("ld").classList.remove("show")}
+const SA=[["杰民党章程学习要点","12-08","杰民党是大杰帝国的执政党，以服务公民、建设帝国为根本宗旨。全体党员要认真学习党章，牢记入党誓言，自觉遵守各项纪律。","学习党章，重点要把握三条：坚持持有大杰帝国国籍的入党条件，坚持民主集中制，坚持密切联系公民。"],
+["党员的权利与义务","12-06","党员享有参加党内会议、对党的工作提出批评建议、行使表决权和选举权等权利。","党员同时要履行义务：带头遵守帝国法规，积极参加党的活动，主动为公民排忧解难，不得利用身份谋取私利。"],
+["认真学习大杰帝国国籍管理办法","12-04","国籍是公民身份的基础。大杰帝国公民通过入籍申请取得国籍，持有大杰证件号，依法享有各项权益。","党员要带头维护国籍管理秩序，如实填写申请材料，不得转借、涂改、伪造证件。"],
+["不忘初心，做合格杰民党员","12-02","初心就是为公民办实事。无论是冬季保暖，还是办事服务，党员都要冲在前面，做公民身边的贴心人。","希望每一名党员都把学习成果转化为工作动力，用实际行动检验学习成效。"],
+["杰民党第一次党员大会精神传达","11-30","党员大会听取并审议了筹备工作报告，明确了明年的工作重点，强调要加强党的建设，增强凝聚力。","各党小组要及时组织传达学习，把大会精神落实到具体工作中去。"]];
+$("stl").innerHTML=SA.map((a,i)=>`<li onclick="openStudy(${i})"><span>${a[0]}</span><span>${a[1]}</span></li>`).join("");
+function openStudy(i){const a=SA[i];$("at").textContent=a[0];$("am").textContent="党务学习 · 大杰杰民党 · 2026-"+a[1];$("ab").innerHTML=`<p>${a[2]}</p><p>${a[3]}</p>`;bk='study';go('art')}
+
 </script></body></html>
