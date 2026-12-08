@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大杰帝国政务服务网</title>
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:"Microsoft YaHei",Arial,sans-serif;background:#000;color:#fff;line-height:1.8;overflow-x:hidden;}
+    .container{max-width:1000px;margin:0 auto;padding:0 20px;}
+    header{position:fixed;top:0;left:0;width:100%;height:60px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;z-index:100;background:rgba(0,0,0,0.9);}
+    .title{font-size:1.1rem;font-weight:bold;color:#ccc;}
+    .lang{font-size:0.9rem;color:#888;cursor:pointer;}
+    main{min-height:100vh;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:80px 0 100px;}
+    .logo{width:260px;height:260px;border-radius:50%;border:6px solid #b8860b;overflow:hidden;margin:20px 0;box-shadow:0 0 40px rgba(184,134,11,0.6);}
+    .logo img{width:100%;height:100%;object-fit:cover;}
+    h1{font-size:3rem;color:#fff;margin:30px 0 50px;letter-spacing:8px;}
+    .photos{width:92%;max-width:720px;margin:30px auto;}
+    .photos img{width:100%;border-radius:12px;margin:20px 0;box-shadow:0 0 30px rgba(255,255,255,0.2);}
+    .caption{font-size:1.3rem;text-align:center;margin:15px 0;color:#aaa;}
+    .btns{margin-top:60px;display:flex;flex-direction:column;gap:20px;width:90%;max-width:400px;}
+    .btn1{background:#f5e6d3;color:#000;padding:18px;border-radius:30px;text-align:center;font-size:1.3rem;font-weight:bold;cursor:pointer;transition:0.3s;}
+    .btn2{background:#a8e6cf;color:#000;padding:18px;border-radius:30px;text-align:center;font-size:1.3rem;font-weight:bold;cursor:pointer;transition:0.3s;}
+    .btn1:hover,.btn2:hover{transform:scale(1.05);}
+    section{display:none;padding:100px 20px;min-height:100vh;}
+    section.active{display:block;}
+    .back{position:fixed;top:16px;left:20px;background:#333;color:#fff;padding:10px 20px;border-radius:20px;z-index:99;font-size:0.9rem;cursor:pointer;}
+    .content{max-width:900px;margin:0 auto;}
+    .content h1{font-size:2.4rem;color:#fff;text-align:center;margin-bottom:40px;}
+    .content p{font-size:1.15rem;text-align:justify;margin-bottom:20px;}
+    .nowrap{white-space:nowrap;}
+    #music{position:fixed;bottom:30px;right:30px;width:60px;height:60px;background:#333;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;z-index:100;}
+</style>
+</head>
+<body>
+
+<audio id="bgm" loop>
+    <source src="https://aqqmusic.tc.qq.com/C400000pqUzi3uvIqk.m4a?guid=493420841&vkey=530EDEA878FB26783BEE4F55E8C63107DD23DA0ED6EFF8654CF41280BF19CE16AF45339D1FED7F6A00AC4A0A394216D3D52CE2A1AAFDA2B5__v2b9abac0&uin=&fromtag=120032" type="audio/mpeg">
+</audio>
+<div id="music" onclick="let a=document.getElementById('bgm');a.paused?a.play():a.pause();this.innerHTML=a.paused?'▶':'♪'">♪</div>
+
+<header>
+    <div class="title">大杰帝国政务服务网</div>
+    <div class="lang" onclick="alert('暂未实现多语言')">EN</div>
+</header>
+
+<main id="home">
+    <div class="logo">
+        <img src="https://files.catbox.moe/9y8w2r.jpg" alt="国旗">
+    </div>
+    <div class="caption">大杰国旗 —— 圆形方孔半两旗</div>
+    <h1>大杰帝国政务服务网</h1>
+    <div class="photos">
+        <img src="https://files.catbox.moe/7q2i8k.jpg" alt="通辽特区">
+        <div class="caption">大杰帝国通辽特区</div>
+        <img src="https://files.catbox.moe/3t5u9p.jpg" alt="通辽特区">
+        <div class="caption">大杰帝国通辽特区</div>
+    </div>
+    <div class="btns">
+        <div class="btn1" onclick="show('party')">杰民党中央委员会</div>
+        <div class="btn2" onclick="show('gov')">大杰帝国<span class="nowrap">行政公署</span></div>
+    </div>
+</main>
+
+<section id="party">
+    <div class="back" onclick="show('home')">返回</div>
+    <div class="content">
+        <h1>杰民党中央委员会</h1>
+        <p>（此处粘贴你原来的中央委员会和各行政区干部完整名单）</p>
+    </div>
+</section>
+
+<section id="gov">
+    <div class="back" onclick="show('home')">返回</div>
+    <div class="content">
+        <h1>大杰帝国<span class="nowrap">行政公署</span></h1>
+        <p style="font-size:1.2rem;line-height:2.4;text-align:center;">
+            工信部 209991607@qq.com<br>
+            大杰帝国<span class="nowrap">行政公署</span> dajiediguoxzgs@qq.com<br>
+            宋鹏局 gwo027@foxmail.com<br>
+            综合政务绿色热线: 0475-13380293452<br><br>
+            <strong>通讯地址：</strong>通辽特区扎鲁特旗主席东大街主席巷1号<br><br>
+            <strong>大杰宪法全文</strong><br>
+            宪法（constitution，又称宪章、根本法）是主权国家或地区具有最高法律效力的根本大法……（此处粘贴你原来的完整宪法，一字不少）
+        </p>
+    </div>
+</section>
+
+<script>
+function show(id){
+    document.querySelectorAll('main,section').forEach(el=>el.id===id?el.classList.add('active'):el.classList.remove('active'));
+    window.scrollTo(0,0);
+}
+show('home');
+</script>
+</body>
+</html>
