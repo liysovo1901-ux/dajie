@@ -112,9 +112,9 @@ function go(v){document.querySelectorAll(".v").forEach(e=>e.classList.remove("on
 async function sub(btn,kind,msg){const pg=btn.closest('.page'),f={};let empty=0;
 pg.querySelectorAll('label').forEach(l=>{const i=l.nextElementSibling;if(!i||!i.value.trim())empty=1;else f[l.textContent]=i.value.trim()});
 if(empty)return pop('请填写完整后再提交');
-btn.disabled=1;btn.textContent='提交中…';let ip='未获取到';try{const c=new AbortController(),t=setTimeout(()=>c.abort(),3000);ip=(await(await fetch('https://api.ipify.org?format=json',{signal:c.signal})).json()).ip||ip;clearTimeout(t)}catch(e){}
-const P={'入籍申请':'RJ','退籍申请':'TJ','主席信箱':'XX'},d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),cs='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rv=crypto.getRandomValues(new Uint8Array(5)),id='DJ-'+P[kind]+'-'+ds+'-'+Array.from(rv,x=>cs[x%32]).join('');
-try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({access_key:'73771e56-d626-4b6c-b315-831d0e0dc55a',subject:'大杰帝国：新的'+kind+' ['+id+']',from_name:'大杰帝国行政公署','编号':id,'IP地址':ip},f))});
+btn.disabled=1;btn.textContent='提交中…';let ip='未获取到',loc='未获取到';try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),g=await(await fetch('https://ipwho.is/?lang=zh-CN',{signal:c.signal})).json();clearTimeout(t);if(g.ip)ip=g.ip;if(g.success!==false){const s=[g.country,g.region,g.city].filter((v,k,a)=>v&&a.indexOf(v)==k).join(' ');if(s)loc=s}}catch(e){}
+const P={'入籍申请':'RJ','退籍申请':'TJ','主席信箱':'XX'},d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),rv=crypto.getRandomValues(new Uint8Array(6)),id='DJ-'+P[kind]+'-'+ds+'-'+Array.from(rv,x=>x%10).join('');
+try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({access_key:'73771e56-d626-4b6c-b315-831d0e0dc55a',subject:'大杰帝国：新的'+kind+' ['+id+']',from_name:'大杰帝国行政公署','编号':id,'IP地址':ip,'IP归属地':loc},f))});
 const d=await r.json();if(!d.success)throw 0;pg.querySelectorAll('input,textarea').forEach(i=>i.value='');pop(msg+' 您的编号：'+id+'，请妥善保存。')}catch(e){pop('提交失败，请检查网络后重试')}
 btn.disabled=0;btn.textContent='提交'}
 function side(o){$("sd").classList.toggle("show",!!o);$("mk").classList.toggle("show",!!o)}
