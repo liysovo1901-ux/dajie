@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>后台管理</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f4f5f7;--cd:#fff;--tx:#1a1a1a;--ln:#ddd;--bl:#1a3cff}
+@media(prefers-color-scheme:dark){:root{--bg:#121316;--cd:#1d1f24;--tx:#eee;--ln:#33363d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:12px;max-width:640px;margin:auto}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.nav b{padding:6px 12px;border:1px solid var(--ln);border-radius:16px;background:var(--cd);cursor:pointer;font-weight:400}.nav .on{background:var(--bl);color:#fff}
+.c{background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:10px;margin:8px 0}
+input,textarea{width:100%;padding:8px;margin:3px 0;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+button{padding:8px 14px;border:0;border-radius:6px;background:var(--bl);color:#fff;font-size:15px}.d{background:#d33}.g{background:#777}
+.top{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:3}#m{color:#d60;margin:4px 0;min-height:20px}
+img{max-width:100%;max-height:120px;border-radius:6px;display:block;margin:4px 0}h4{margin:14px 0 4px}label{font-size:13px;color:#888}
+</style></head><body><div id="app"></div>
+<script>
+const R='liysovo1901-ux/dajie',API='https://api.github.com/repos/'+R+'/contents/';
+let tk=localStorage.getItem('tk')||'',C=null,sha='',sec='news',pv={};
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const H=()=>({Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'}),b64=s=>btoa(unescape(encodeURIComponent(s)));
+const msg=t=>{const m=$('m');if(m)m.textContent=t};
+const LB={t1:'主页按钮1',t2:'主页按钮2',t3:'主页按钮3',t4:'主页按钮4',o1:'个人服务选项1',o2:'个人服务选项2',ok:'提交成功弹窗（入籍/退籍/入党）',mail:'主席信箱提交弹窗',cond:'入党前提示弹窗',login:'登录成功弹窗',reg:'注册成功弹窗',fail:'提交失败弹窗',empty:'未填完整弹窗',warn:'主席信箱警告语'};
+const SC={news:'新闻',study:'党务学习',orgs:'公署机构',img:'图片轮播',txt:'弹窗文字'};
+function gp(p){return p.split('.').reduce((o,k)=>o[k],C)}
+function st(p,v){const k=p.split('.'),l=k.pop();gp(k.join('.')||'')[l]=v}
+function gp0(p){return p?gp(p):C}
+st=function(p,v){const k=p.split('.'),l=k.pop();(k.length?gp(k.join('.')):C)[l]=v};
+function add(p){const a=gp(p),t=new Date();a.unshift(p=='orgs'?{n:'新机构',a:'大杰帝国主席巷1号',c:'djdg@qq.com'}:{t:'新文章标题',d:('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2),p1:'',p2:'',on:true});render()}
+function del(p,i){if(confirm('确定删除？'))gp(p).splice(i,1),render()}
+const I=(p,v,l,ta)=>`<label>${l}</label>${ta?`<textarea rows=4 oninput="st('${p}',this.value)">${esc(v)}</textarea>`:`<input value="${esc(v)}" oninput="st('${p}',this.value)">`}`;
+const arts=p=>`<button onclick="add('${p}')">＋新增</button>`+gp(p).map((a,i)=>`<div class=c>${I(p+'.'+i+'.t',a.t,'标题')}${I(p+'.'+i+'.d',a.d,'日期')}${I(p+'.'+i+'.p1',a.p1,'第一段',1)}${I(p+'.'+i+'.p2',a.p2,'第二段',1)}<label><input type=checkbox style="width:auto" ${a.on!==false?'checked':''} onchange="st('${p}.${i}.on',this.checked)"> 上架显示</label> <button class=d onclick="del('${p}',${i})">删除</button></div>`).join('');
+const pic=s=>s?`<img src="${pv[s]||s}">`:'<label>（默认图）</label>';
+function view(){
+ if(sec=='news')return Object.keys(C.news).map(k=>`<h4>${k}</h4>`+arts('news.'+k)).join('');
+ if(sec=='study')return arts('study');
+ if(sec=='orgs')return `<button onclick="add('orgs')">＋新增机构</button>`+C.orgs.map((o,i)=>`<div class=c>${I('orgs.'+i+'.n',o.n,'名称')}${I('orgs.'+i+'.a',o.a,'联系地址')}${I('orgs.'+i+'.c',o.c,'联系方式')}<button class=d onclick="del('orgs',${i})">删除</button></div>`).join('');
+ if(sec=='img')return `<h4>顶部横幅</h4><div class=c>${pic(C.banner)}<input type=file accept="image/*" onchange="pick(this,'banner')"> <button class=g onclick="st('banner','');render()">恢复默认</button></div><h4>首页轮播图</h4><div class=c><label>添加一张新图</label><input type=file accept="image/*" onchange="pick(this,'+')"></div>`+C.carousel.map((s,i)=>`<div class=c>${pic(s.img)}${I('carousel.'+i+'.cap',s.cap,'图上文字（和某篇文章标题一致，点击图片可跳转到该文章）')}<label>更换图片</label><input type=file accept="image/*" onchange="pick(this,'carousel.${i}.img')"> <button class=d onclick="del('carousel',${i})">删除</button></div>`).join('')+'<label>轮播为空时使用默认图</label>';
+ return Object.keys(LB).map(k=>I('X.'+k,C.X[k],LB[k],C.X[k].length>20)).join('');
+}
+function render(){
+ if(!tk){$('app').innerHTML='<h3>后台管理</h3><p>粘贴 GitHub 令牌（只保存在你这台手机的浏览器里）：</p><input id=tki type=password><br><button onclick="tk=$(\'tki\').value.trim();localStorage.setItem(\'tk\',tk);load()">确定</button>';return}
+ if(!C){$('app').innerHTML='<p id=m>读取中…</p>';return}
+ $('app').innerHTML=`<div class=top><button onclick="save()">保存并发布</button> <button class=g onclick="localStorage.removeItem('tk');tk='';C=null;render()">退出</button><div id=m></div></div><div class=nav>${Object.keys(SC).map(k=>`<b class="${k==sec?'on':''}" onclick="sec='${k}';render()">${SC[k]}</b>`).join('')}</div>`+view()}
+async function load(){render();try{const r=await fetch(API+'content.json?ref=main&t='+Date.now(),{headers:H()});if(!r.ok)throw r.status;const j=await r.json();sha=j.sha;C=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));render()}catch(e){tk='';localStorage.removeItem('tk');render();alert('读取失败（'+e+'），请检查令牌和网络')}}
+async function put(path,body){const r=await fetch(API+path,{method:'PUT',headers:H(),body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()}
+async function save(){msg('保存中…');try{const j=await put('content.json',{message:'update content',content:b64(JSON.stringify(C,null,1)),sha,branch:'main'});sha=j.content.sha;msg('已保存，一两分钟后网站更新')}catch(e){msg('保存失败：'+e.message+'（刷新页面重试）')}}
+function pick(el,p){const f=el.files[0];if(!f)return;msg('上传图片中…');const im=new Image();im.onload=async()=>{const w=Math.min(900,im.width),cv=document.createElement('canvas');cv.width=w;cv.height=im.height*w/im.width;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);const u=cv.toDataURL('image/jpeg',.8),n='img/'+Date.now()+'.jpg';try{await put(n,{message:'add image',content:u.split(',')[1],branch:'main'});pv[n]=u;p=='+'?C.carousel.push({img:n,cap:''}):st(p,n);msg('图片已上传，记得点上面的“保存并发布”');render()}catch(e){msg('图片上传失败：'+e.message)}};im.src=URL.createObjectURL(f)}
+if(tk)load();else render();
+</script></body></html>
